@@ -30,9 +30,10 @@ npx github:KCKC-TW/kc-skills-cli update     # 更新已安裝的技能包
 npx github:KCKC-TW/kc-skills-cli install ig-21 --codex
 ```
 
-## 用 Gemini（Gemini CLI、Antigravity）？
+## 用 Antigravity（App、CLI、IDE）？
 
-加上 `--gemini`，技能會裝到 `~/.gemini/skills/`：
+加上 `--gemini`（或 `--antigravity`），技能會裝到 `~/.gemini/config/skills/`。
+這是 Antigravity App、CLI、IDE 三種版本都會讀的全域技能資料夾（[官方說明](https://antigravity.google/docs/skills)）：
 
 ```bash
 npx github:KCKC-TW/kc-skills-cli install ig-21 --gemini
@@ -47,4 +48,7 @@ npx github:KCKC-TW/kc-skills-cli login --finish   # 確認登入完成（沒好�
 ```
 
 > 注意：網頁版的 Gemini 聊天視窗無法在你的電腦上執行指令，只能教你自己貼到終端機。
-> 想讓 AI 代為安裝，請用 Gemini CLI 或 Antigravity 這類能操作電腦的工具。
+> 想讓 AI 代為安裝，請用 Antigravity 這類能操作電腦的工具。
+>
+> 2026-11-29 以前用 `--gemini` 安裝的技能放在 `~/.gemini/skills/`，只有 Antigravity CLI 讀得到；
+> 請用新版重新執行一次 `install … --gemini`，Antigravity App 就讀得到了。

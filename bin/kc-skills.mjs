@@ -11,14 +11,16 @@ const API = (process.env.KC_SKILLS_API || 'https://ugyjmhgsdkhsnrruykff.supabase
 const HOME = join(homedir(), '.kc-skills');
 const CONFIG = join(HOME, 'config.json');
 const INSTALLED = join(HOME, 'installed.json');
-// 安裝位置：預設是 Claude 的技能資料夾；加 --codex 安裝到 OpenAI Codex、加 --gemini 安裝到 Gemini（Gemini CLI／Antigravity）的技能資料夾
+// 安裝位置：預設是 Claude 的技能資料夾；加 --codex 安裝到 OpenAI Codex；加 --gemini（或 --antigravity）安裝到
+// ~/.gemini/config/skills，這是 Antigravity App、Antigravity CLI、Antigravity IDE 共用的全域技能資料夾（見 antigravity.google/docs/skills）
 const FLAGS = process.argv.slice(2).filter((a) => a.startsWith('--'));
 const ARGS = process.argv.slice(2).filter((a) => !a.startsWith('--'));
-if (FLAGS.includes('--codex') && FLAGS.includes('--gemini')) { console.error('\n❌ 一次只能選一個：--codex 或 --gemini。\n'); process.exit(1); }
-const TARGET = FLAGS.includes('--gemini') ? 'gemini' : FLAGS.includes('--codex') ? 'codex' : 'claude';
-const TARGET_NAME = { claude: 'Claude Code', codex: 'Codex', gemini: 'Gemini' }[TARGET];
-const TARGET_DIR = { claude: '.claude', codex: '.codex', gemini: '.gemini' }[TARGET];
-const SKILLS_DIR = process.env.KC_SKILLS_DIR || join(homedir(), TARGET_DIR, 'skills');
+const WANT_GEMINI = FLAGS.includes('--gemini') || FLAGS.includes('--antigravity');
+if (FLAGS.includes('--codex') && WANT_GEMINI) { console.error('\n❌ 一次只能選一個：--codex 或 --gemini。\n'); process.exit(1); }
+const TARGET = WANT_GEMINI ? 'gemini' : FLAGS.includes('--codex') ? 'codex' : 'claude';
+const TARGET_NAME = { claude: 'Claude Code', codex: 'Codex', gemini: 'Antigravity／Gemini' }[TARGET];
+const TARGET_DIR = { claude: ['.claude', 'skills'], codex: ['.codex', 'skills'], gemini: ['.gemini', 'config', 'skills'] }[TARGET];
+const SKILLS_DIR = process.env.KC_SKILLS_DIR || join(homedir(), ...TARGET_DIR);
 const PENDING = join(HOME, 'pending-login.json');
 
 const say = (m = '') => console.log(m);
@@ -234,7 +236,7 @@ KC 技能包安裝工具
 
 預設安裝到 Claude 的技能資料夾（~/.claude/skills）。
 如果你用的是 OpenAI Codex，在 install 或 update 後面加上 --codex，會安裝到 ~/.codex/skills。
-如果你用的是 Gemini（Gemini CLI、Antigravity），加上 --gemini，會安裝到 ~/.gemini/skills。
+如果你用的是 Antigravity（App、CLI、IDE 都可以），加上 --gemini（或 --antigravity），會安裝到 ~/.gemini/config/skills。
 例如：kc-skills install ig-21 --gemini
 `);
 }
